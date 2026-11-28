@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "channels": {
     "stable": "crest-0-11-new-look",
-    "development": "pinned-tab-icon-no-box-at-rest",
+    "development": "close-opener-shows-background-tabs",
     "nightly": "pinned-tab-icon-no-box-at-rest"
   }
 }
