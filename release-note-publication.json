@@ -3,6 +3,6 @@
   "channels": {
     "stable": "crest-0-11-new-look",
     "development": "pinned-tab-icon-no-box-at-rest",
-    "nightly": "picture-in-picture-settings-window-fallback"
+    "nightly": "pinned-tab-icon-no-box-at-rest"
   }
 }

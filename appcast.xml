@@ -6,41 +6,41 @@ IMPORTANT: This file was signed by Sparkle. Any modifications to this file requi
     <channel>
         <title>Crest</title>
         <item>
-            <title>0.11.45</title>
-            <pubDate>Thu, 26 Nov 2026 19:31:08 +0000</pubDate>
+            <title>0.11.92</title>
+            <pubDate>Sat, 28 Nov 2026 17:51:08 +0000</pubDate>
             <link>https://crestbrowser.com/</link>
             <sparkle:channel>nightly</sparkle:channel>
-            <sparkle:version>1719</sparkle:version>
-            <sparkle:shortVersionString>0.11.45</sparkle:shortVersionString>
+            <sparkle:version>1778</sparkle:version>
+            <sparkle:shortVersionString>0.11.92</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
             <description sparkle:format="markdown"><![CDATA[## Highlights
 
-### New
-
-- Preview Picture in Picture’s border and switch between rounded and square corners in Settings.
-
-### Improved
-
-- Picture in Picture works the same in WebKit and Chromium. Drag the player anywhere, flick it toward a corner, or resize it from an edge.
-- Choose when videos float or return to their tabs, and turn off automatic Picture in Picture for individual sites.
-- Open Picture in Picture settings from the player. The optional border matches your window border width and the video’s Space theme, and resize cursors show where to drag.
+Showing the 12 most recent highlights from 52 user-facing changes.
 
 ### Fixed
 
-- Use the Picture in Picture controls with the keyboard or VoiceOver. Chromium keeps captions from videos inside shadow DOM and docks videos that arrive late after you return to their tab.
-- Picture in Picture refreshes its video when it opens and when you switch apps or desktops.
-- Picture in Picture settings open in the video's current window, even after you move its tab.
-- Picture in Picture can open its settings in another Crest window after the source window closes.
+- Pages in Chromium see federated sign-in again, so sites' fraud checks no longer count it missing as a sign of a tampered browser. Thanks to Josue A. Mendives (@JosueM1109).
+- A private or trusted-tester Chrome Web Store extension installs in Chromium for a Space signed in to an account that can see it, instead of failing with “Couldn’t download this extension.” Thanks to rajuGT (@rajuGT).
+- Extensions with a companion Mac app, such as 1Password, reach it in Chromium on Macs without Google Chrome when the app registered for another Chrome channel or for Chromium.
+- On the Chromium engine, Command-click and middle-click open a new tab from a pinned or saved tab for every kind of link, including links a site opens in a window itself and links in SVG graphics, instead of opening Peek.
+- Printing an open PDF in a Chromium Space with ⌘P prints the document's own pages, with its page count in the print panel, instead of a picture of the PDF viewer. Export as PDF saves the document itself.
+- Capture Page, Copy Full Page Capture and Capture in Portrait Mode on a page that couldn't be opened capture Crest's error page as it shows, instead of doing nothing or saving a blank image.
+- A page you open from the address field or the command palette, or switch to, now takes what you type, so a search box or typing area it focuses as it loads works without a click first. This includes Peek, Split View and Quick Windows.
+- Printing a page, or saving it as a PDF from the print window, no longer quits Crest in a WebKit Space.
+- The sidebar's scroll bar can be dragged and its track clicked, and it follows Show scroll bars in System Settings, so with Always it stays on screen.
+- With the sidebar on the right, the close, minimize and zoom buttons stay in the sidebar when a page changes the window's title or the window is resized, and slide across with the sidebar when it changes sides.
+- Unloading the pinned or saved tab you're looking at no longer loads another tab in its place. The window goes back to the tab you showed before only while that tab is still loaded.
+- Pinned tabs that aren't selected no longer draw a box behind dark or white icons. Only a selected pin whose color would hide its icon puts the icon on a small plate.
 
 ---
 
 Nightly builds contain the newest changes and may be less reliable than stable releases.
 
-[Release notes](https://crestbrowser.com/releases/mac/nightly/0.11.45/) · [View all changes](https://github.com/crest-browser/Crest/compare/b36496c6e5af334e76040f119fccec656d87b969...3fb60e2846affbe26cf35060408852f280c3946f) · [Download the installer](https://github.com/crest-browser/Crest/releases/download/nightly-0.11.45-2026-11-26-1719-r719.1/Installer-Crest-0.11.45-nightly-2026-11-26-3fb60e2.dmg)
+[Release notes](https://crestbrowser.com/releases/mac/nightly/0.11.92/) · [View all changes](https://github.com/crest-browser/Crest/compare/3fb60e2846affbe26cf35060408852f280c3946f...7b5bf119c29b8b714a8f69aa9399d1c5b9682fb5) · [Download the installer](https://github.com/crest-browser/Crest/releases/download/nightly-0.11.92-2026-11-28-1778-r778.1/Installer-Crest-0.11.92-nightly-2026-11-28-7b5bf11.dmg)
 
 [Browse Nightly releases](https://github.com/crest-browser/Crest/releases?q=prerelease%3Atrue+%22Nightly+builds%22)
 ]]></description>
-            <enclosure url="https://github.com/crest-browser/Crest/releases/download/nightly-0.11.45-2026-11-26-1719-r719.1/Installer-Crest-0.11.45-nightly-2026-11-26-3fb60e2.dmg" length="413514222" type="application/octet-stream" sparkle:edSignature="xmnjO6wwKhrHcVhr6G1MkXJWnGDWCwzGlsQH/7zIZByigbvqeLztLhcUCXVFbXKoLqyEv1FhPzfKn1snbASlAQ=="/>
+            <enclosure url="https://github.com/crest-browser/Crest/releases/download/nightly-0.11.92-2026-11-28-1778-r778.1/Installer-Crest-0.11.92-nightly-2026-11-28-7b5bf11.dmg" length="415253998" type="application/octet-stream" sparkle:edSignature="0oQbyf5vALwL92xm8h2Bm2H6N8ivm4RmNVVMrt1305chd/KA8WafnJYKUSfyAkEZUe1XobBgezAksKQ+hJWYAw=="/>
         </item>
         <item>
             <title>0.11.0</title>
@@ -239,6 +239,6 @@ Nightly builds contain the newest changes and may be less reliable than stable r
     </channel>
 </rss>
 <!-- sparkle-signatures:
-edSignature: Il/J4fM6uOXbfgSrobVaMyO6YePWDiFtczYqwD1Ns2fWsnf3aZ5JzN/r1d7G511qtHpxrC0N25EVnuIuOieqAA==
-length: 22261
+edSignature: YIpoB2ypZff2ZH30wKFd4EMFLGak5r2nz+N2XPiA2eydu2yup0omZ90msSP1W3BSb66KhmEokva245IKC9fcCA==
+length: 23555
 -->
