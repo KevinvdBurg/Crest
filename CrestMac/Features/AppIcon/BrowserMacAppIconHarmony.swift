@@ -96,10 +96,16 @@ struct BrowserMacAppIconHarmony: Hashable, Sendable, Identifiable {
                 turns += 1
             }
             var nudges = 0
+            var away = direction
             while nudges < metrics.differenceSteps, Self.difference(color, previous) < metrics.leastDifference {
-                color = CrestPerceptualColor(
-                    lightness: clamped(color.lightness + direction * metrics.differenceNudge), chroma: color.chroma,
-                    hue: color.hue)
+                var lightness = clamped(color.lightness + away * metrics.differenceNudge)
+                // Held at the darkest or lightest, the banner crosses to the
+                // far side of the one above, and steps on from there.
+                if lightness == color.lightness {
+                    away = -away
+                    lightness = clamped(previous.lightness + away * metrics.leastDifference)
+                }
+                color = CrestPerceptualColor(lightness: lightness, chroma: color.chroma, hue: color.hue)
                 nudges += 1
             }
             placed.append(color)

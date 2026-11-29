@@ -72,10 +72,12 @@ final class BrowserMacDockTile {
     }
 
     /// Picks Crest's own icon again and forgets the custom icon's colors, so
-    /// a later custom icon starts from Crest's own banners.
+    /// a later custom icon starts from Crest's own banners. The choice goes
+    /// first, so a reset cut short never leaves the custom icon picked
+    /// without its colors.
     func resetIcon() {
-        BrowserMacCustomAppIcon.forget(in: defaults)
         select("")
+        BrowserMacCustomAppIcon.forget(in: defaults)
     }
 
     /// Keeps every icon to `appearance`, or lets it follow the system's, and

@@ -57,15 +57,25 @@ enum BrowserMacAppIconAssets {
         if theme.contains("clear") || theme.contains("tinted") || theme.contains("mono") {
             return defaultIcon(in: bundle)
         }
-        let systemIsDark =
-            theme.contains("dark")
-            || (!theme.contains("light") && theme.isEmpty
-                && NSApp?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua)
-        let colorScheme = appearance.colorScheme ?? (systemIsDark ? .dark : .light)
+        let colorScheme = colorScheme(for: appearance)
         if let custom { return custom.image(for: colorScheme) }
         // Both exports contain the same macOS margin and explicit 1x/2x images.
         // Use the finished artwork directly in the Dock and settings selector.
         return loadedImage(resource + (colorScheme == .dark ? "DockDark" : "DockLight"), in: bundle)
+    }
+
+    /// Whether every icon shows as on a light or a dark Dock in
+    /// `appearance`: as kept, or as the system's icon theme is, or as the
+    /// application's appearance is when the theme names neither.
+    @MainActor
+    static func colorScheme(for appearance: BrowserAppearanceMode) -> ColorScheme {
+        if let colorScheme = appearance.colorScheme { return colorScheme }
+        let theme = UserDefaults.standard.string(forKey: systemAppearanceKey)?.lowercased() ?? ""
+        let systemIsDark =
+            theme.contains("dark")
+            || (!theme.contains("light") && theme.isEmpty
+                && NSApp?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua)
+        return systemIsDark ? .dark : .light
     }
 
     /// The appearance every icon takes for the kept `name`: the system's

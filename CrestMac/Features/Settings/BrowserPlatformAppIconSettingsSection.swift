@@ -23,7 +23,6 @@ struct BrowserPlatformAppIconSettingsSection: View {
     /// shuffle whose banners each stand on their own, and otherwise as the
     /// person sets it.
     @State private var linksColors = true
-    @Environment(\.colorScheme) private var colorScheme
     @State private var appearanceObserver: BrowserMacAppIconAppearanceObserver?
 
     var body: some View {
@@ -77,10 +76,10 @@ struct BrowserPlatformAppIconSettingsSection: View {
         BrowserMacAppIconAssets.appearance(named: appearanceName)
     }
 
-    /// Whether the icons show as on a light or a dark Dock: as kept, or as
-    /// the system's appearance is.
+    /// Whether the icons show as on a light or a dark Dock, as the Dock
+    /// itself decides.
     private var iconColorScheme: ColorScheme {
-        appearance.colorScheme ?? colorScheme
+        BrowserMacAppIconAssets.colorScheme(for: appearance)
     }
 
     /// The custom icon as kept, or Crest's own banners before a person

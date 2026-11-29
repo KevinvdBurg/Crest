@@ -53,6 +53,9 @@ struct CrestColorPopover<Accessory: View>: View {
     private let accessory: Accessory
     /// The pending hand-over of the copy to the well's fill.
     @State private var commit: Task<Void, Never>?
+    /// The well's fill as the copy last left it, which comes back as the
+    /// copy's own change rather than one from outside.
+    @State private var handedOver: CrestColorFill?
     /// How long the copy waits to reach the well's fill: `commitInterval`
     /// while the app keeps up, longer while it is still drawing the last
     /// change.
@@ -110,7 +113,12 @@ struct CrestColorPopover<Accessory: View>: View {
         }
         .onChange(of: draft) { _, _ in scheduleCommit() }
         .onChange(of: fill) { _, outside in
-            guard commit == nil, outside != draft else { return }
+            // A change from outside, such as the well's own controls, wins
+            // over what the copy was about to hand over.
+            guard outside != draft, outside != handedOver else { return }
+            commit?.cancel()
+            commit = nil
+            handedOver = nil
             draft = outside
             stops.adopt(outside)
             stops.releaseShape()
@@ -304,7 +312,7 @@ struct CrestColorPopover<Accessory: View>: View {
                 ? min(pace + late, CrestColorPopoverMetrics.slowestCommitInterval)
                 : max(pace - CrestColorPopoverMetrics.paceStep, CrestColorPopoverMetrics.commitInterval)
             commit = nil
-            if fill != draft { fill = draft }
+            handOver()
         }
     }
 
@@ -312,7 +320,14 @@ struct CrestColorPopover<Accessory: View>: View {
     private func commitNow() {
         commit?.cancel()
         commit = nil
+        handOver()
+    }
+
+    /// Hands the copy to the well's fill, and remembers the fill as the
+    /// well keeps it, which may differ from the copy.
+    private func handOver() {
         if fill != draft { fill = draft }
+        handedOver = fill
     }
 }
 
