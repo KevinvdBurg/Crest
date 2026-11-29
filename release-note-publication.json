@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "channels": {
     "stable": "crest-0-11-new-look",
-    "development": "document-pip-shares-screen",
+    "development": "shared-pin-share-picker",
     "nightly": "pinned-tab-icon-no-box-at-rest"
   }
 }
