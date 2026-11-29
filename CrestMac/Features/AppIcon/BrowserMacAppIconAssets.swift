@@ -73,7 +73,7 @@ enum BrowserMacAppIconAssets {
         let theme = UserDefaults.standard.string(forKey: systemAppearanceKey)?.lowercased() ?? ""
         let systemIsDark =
             theme.contains("dark")
-            || (!theme.contains("light") && theme.isEmpty
+            || (!theme.contains("light")
                 && NSApp?.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua)
         return systemIsDark ? .dark : .light
     }
