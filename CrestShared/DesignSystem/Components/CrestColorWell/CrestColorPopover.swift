@@ -17,26 +17,7 @@ import SwiftUI
 /// while the app is still drawing the last change, so the controls keep up
 /// with the pointer however much the fill redraws behind them, a whole
 /// browser window included.
-struct CrestColorPopover: View {
-    // MARK: - Static Variables
-
-    /// The spectrum's colors: hues evenly round the color wheel as the eye sees
-    /// them, each at the same soft chroma, a UI color rather than a vivid
-    /// one, and at a lightness leaning toward where its hue is most vivid,
-    /// so the yellows stay clear of mustard and the blues aren't washed out.
-    /// The spectrum's names, one for each hue in order from its red.
-    private static let spectrumNames: [LocalizedStringResource] = [
-        "Red", "Orange", "Yellow", "Lime", "Green", "Mint", "Teal", "Sky", "Blue", "Violet", "Purple", "Pink",
-    ]
-
-    private static let spectrum: [BrandColor] = (0..<CrestColorPopoverMetrics.spectrumHues).map { step in
-        let metrics = CrestColorPopoverMetrics.self
-        let degrees = metrics.spectrumFirstHue + Double(step) * 360 / Double(metrics.spectrumHues)
-        let cusp = CrestPerceptualColor.cuspLightness(degrees: degrees)
-        let lightness = metrics.spectrumLightness + metrics.spectrumCuspPull * (cusp - metrics.spectrumLightness)
-        return CrestPerceptualColor(lightness: lightness, chroma: metrics.spectrumChroma, hue: degrees / 360).color
-    }
-
+struct CrestColorPopover<Accessory: View>: View {
     // MARK: - Variables
 
     @Binding var fill: CrestColorFill
@@ -48,8 +29,28 @@ struct CrestColorPopover: View {
     @State private var selection = 0
     @State private var stops = CrestColorStops()
     /// Whether moving one color shifts the rest with it, keeping the
-    /// gradient's shape. Every popover opens linked.
-    @State private var isLinked = true
+    /// gradient's shape, while the popover keeps it itself. Every popover
+    /// opens linked.
+    @State private var ownLink = true
+    /// Whether colors move together, for a well that keeps it itself, so
+    /// its own controls can link or unlink them. A binding the popover
+    /// follows, unlike an optional one, so the wheel moves as it says.
+    @Binding private var wellLink: Bool
+    /// Whether the well keeps the link, rather than the popover.
+    private let wellKeepsLink: Bool
+    /// Whether the popover offers the fill's shape: minus and plus for how
+    /// many colors there are, and the gradient's direction. A well whose
+    /// colors are a fixed set of solid ones, such as the custom app icon's
+    /// three banners, leaves both out.
+    private let editsShape: Bool
+    /// What the colors make, drawn from the popover's copy as it changes,
+    /// above the wheel, for a well whose colors make something the popover
+    /// would otherwise cover, such as the custom app icon; nil for none.
+    private let preview: ((CrestColorFill) -> Image)?
+    /// Controls of the well's own at the leading end of the row under the
+    /// wheel, for a well whose colors have choices of their own, such as the
+    /// custom app icon's arrangements.
+    private let accessory: Accessory
     /// The pending hand-over of the copy to the well's fill.
     @State private var commit: Task<Void, Never>?
     /// How long the copy waits to reach the well's fill: `commitInterval`
@@ -62,9 +63,18 @@ struct CrestColorPopover: View {
 
     // MARK: - Initializers
 
-    init(fill: Binding<CrestColorFill>, texture: Binding<Double>? = nil) {
+    init(
+        fill: Binding<CrestColorFill>, texture: Binding<Double>? = nil, editsShape: Bool = true,
+        link: Binding<Bool>? = nil, preview: ((CrestColorFill) -> Image)? = nil,
+        @ViewBuilder accessory: () -> Accessory
+    ) {
+        self.accessory = accessory()
         _fill = fill
         self.texture = texture
+        self.editsShape = editsShape
+        _wellLink = link ?? .constant(true)
+        wellKeepsLink = link != nil
+        self.preview = preview
         _draft = State(initialValue: fill.wrappedValue)
     }
 
@@ -110,10 +120,20 @@ struct CrestColorPopover: View {
         .onDisappear(perform: commitNow)
     }
 
-    /// Everything that picks the color by eye: the wheel and the row under
-    /// it, the chosen color's brightness, the texture where the well has one,
-    /// and the spectrum.
+    /// Everything that picks the color by eye: what the colors make, where
+    /// the well shows it, the wheel and the row under it, the chosen color's
+    /// brightness, the texture where the well has one, and the spectrum.
     @ViewBuilder private var colorControls: some View {
+        if let preview {
+            preview(draft)
+                .resizable()
+                .interpolation(.high)
+                .scaledToFit()
+                .frame(height: CrestColorPopoverMetrics.previewHeight)
+                .frame(maxWidth: .infinity)
+                // The well already says what its colors are.
+                .accessibilityHidden(true)
+        }
         VStack(spacing: CrestSpacing.small) {
             // Where the screen leaves the popover less room than it asks
             // for, as on a phone, the wheel gives up the difference and
@@ -132,6 +152,16 @@ struct CrestColorPopover: View {
                 showsGrain: true)
         }
         spectrum
+    }
+
+    /// Whether colors move together, as the well or the popover keeps it.
+    private var isLinked: Bool {
+        wellKeepsLink ? wellLink : ownLink
+    }
+
+    /// The link the toggle sets, the well's or the popover's own.
+    private var linkBinding: Binding<Bool> {
+        wellKeepsLink ? $wellLink : $ownLink
     }
 
     /// The chosen color as the wheel reads it.
@@ -160,18 +190,22 @@ struct CrestColorPopover: View {
     }
 
     /// The row under the wheel, every control the same size: the
-    /// gradient's direction, minus and plus in the middle, and the link.
+    /// gradient's direction and the well's own controls, minus and plus in
+    /// the middle, and the link.
     private var controls: some View {
         ZStack {
-            CrestColorCountControls(fill: $draft, selection: $selection, stops: $stops)
+            if editsShape {
+                CrestColorCountControls(fill: $draft, selection: $selection, stops: $stops)
+            }
             HStack {
-                if draft.isGradient {
+                if draft.isGradient, editsShape {
                     CrestAngleKnob(degrees: $draft.degrees, diameter: CrestColorPopoverMetrics.control.height)
                         .transition(.scale(scale: CrestMotion.entranceScale).combined(with: .opacity))
                 }
+                accessory
                 Spacer(minLength: 0)
                 if draft.isGradient {
-                    CrestColorLinkToggle(isLinked: $isLinked)
+                    CrestColorLinkToggle(isLinked: linkBinding)
                         .transition(.scale(scale: CrestMotion.entranceScale).combined(with: .opacity))
                 }
             }
@@ -184,7 +218,7 @@ struct CrestColorPopover: View {
     /// One row where the popover is wide enough for every hue, two of half
     /// as many where it is narrower, as beside a well on a phone.
     private var spectrum: some View {
-        let hues = Array(zip(Self.spectrum, Self.spectrumNames))
+        let hues = Array(zip(CrestColorPopoverSpectrum.colors, CrestColorPopoverSpectrum.names))
         let half = hues.count / 2
         return ViewThatFits(in: .horizontal) {
             spectrumRow(hues[...])
@@ -282,6 +316,43 @@ struct CrestColorPopover: View {
     }
 }
 
+extension CrestColorPopover where Accessory == EmptyView {
+    // MARK: - Initializers
+
+    /// The popover with no controls of the well's own.
+    init(
+        fill: Binding<CrestColorFill>, texture: Binding<Double>? = nil, editsShape: Bool = true,
+        preview: ((CrestColorFill) -> Image)? = nil
+    ) {
+        self.init(
+            fill: fill, texture: texture, editsShape: editsShape, preview: preview
+        ) {
+            EmptyView()
+        }
+    }
+}
+
+/// The spectrum's hues, which every popover shares.
+private enum CrestColorPopoverSpectrum {
+    /// The spectrum's names, one for each hue in order from its red.
+    static let names: [LocalizedStringResource] = [
+        "Red", "Orange", "Yellow", "Lime", "Green", "Mint", "Teal", "Sky", "Blue", "Violet", "Purple", "Pink",
+    ]
+
+    /// The spectrum's colors: hues evenly round the color wheel as the eye
+    /// sees them, each at the same soft chroma, a UI color rather than a
+    /// vivid one, and at a lightness leaning toward where its hue is most
+    /// vivid, so the yellows stay clear of mustard and the blues aren't
+    /// washed out.
+    static let colors: [BrandColor] = (0..<CrestColorPopoverMetrics.spectrumHues).map { step in
+        let metrics = CrestColorPopoverMetrics.self
+        let degrees = metrics.spectrumFirstHue + Double(step) * 360 / Double(metrics.spectrumHues)
+        let cusp = CrestPerceptualColor.cuspLightness(degrees: degrees)
+        let lightness = metrics.spectrumLightness + metrics.spectrumCuspPull * (cusp - metrics.spectrumLightness)
+        return CrestPerceptualColor(lightness: lightness, chroma: metrics.spectrumChroma, hue: degrees / 360).color
+    }
+}
+
 enum CrestColorPopoverMetrics {
     static let width: CGFloat = 320
     #if os(macOS)
@@ -300,6 +371,8 @@ enum CrestColorPopoverMetrics {
     /// The least room the wheel shrinks to where the popover has to fit a
     /// smaller space.
     static let smallestWheelHeight: CGFloat = 120
+    /// What the colors make, above the wheel.
+    static let previewHeight: CGFloat = 96
     /// Every control in the row under the wheel.
     static let control = CGSize(width: 36, height: 32)
     /// A spectrum swatch, small enough that all of them fit the popover's
