@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+  <channel>
+    <title>Crest for Windows</title>
+    <link>https://crestbrowser.com/</link>
+    <description>Crest for Windows updates</description>
+    <language>en</language>
+    <item>
+      <title>0.11.101</title>
+      <pubDate>Sun, 29 Nov 2026 05:53:55 GMT</pubDate>
+      <sparkle:version>1787</sparkle:version>
+      <sparkle:shortVersionString>0.11.101</sparkle:shortVersionString>
+      <sparkle:channel>development</sparkle:channel>
+      <sparkle:minimumSystemVersion>10.0.19041</sparkle:minimumSystemVersion>
+      <sparkle:releaseNotesLink>https://github.com/crest-browser/Crest/releases/tag/development-0.11.101-2026-11-29-1787-r787.1</sparkle:releaseNotesLink>
+      <enclosure url="https://github.com/crest-browser/Crest/releases/download/development-0.11.101-2026-11-29-1787-r787.1/Installer-Crest-0.11.101-development-2026-11-29-30f0e29-windows-x64.exe" length="156706176" type="application/octet-stream" sparkle:os="windows" sparkle:edSignature="jig9n3Z/LmgO039aQ7k4ULNab6rXEyCIE6e14ag9twjlIlG0BBFAd7B/XhvN9B/lrpaYTPW1K1ghsl2HvQnaAQ==" />
+    </item>
+  </channel>
+</rss>
